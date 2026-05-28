@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8" />
+<title>Tillgänglighet — Plugin-prototyp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="demo-page.css" />
+<link rel="stylesheet" href="a11y-modal.css" />
+<script src="image-slot.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #2a2a2a;
+    color: #1E1E1E;
+    overflow: hidden;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Mock browser chrome shell — full viewport */
+  .bw-shell {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    background: #35363a;
+  }
+  .bw-tabs {
+    display: flex; align-items: center; height: 40px;
+    background: #202124; padding: 0 12px; gap: 10px; flex-shrink: 0;
+  }
+  .bw-lights { display: flex; gap: 8px; padding-right: 8px; }
+  .bw-lights span { width: 12px; height: 12px; border-radius: 50%; }
+  .bw-tab {
+    display: flex; align-items: center; gap: 8px; height: 30px;
+    background: #35363a; border-radius: 8px 8px 0 0; padding: 0 16px;
+    color: #e8eaed; font-size: 12px; align-self: flex-end;
+    max-width: 240px; min-width: 160px;
+  }
+  .bw-tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bw-tab-fav { width: 14px; height: 14px; border-radius: 50%; background: #FFEE00; flex-shrink: 0; }
+  .bw-toolbar {
+    display: flex; align-items: center; gap: 8px; height: 44px;
+    background: #35363a; padding: 0 12px; flex-shrink: 0;
+  }
+  .bw-tb-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #9aa0a6;
+  }
+  .bw-url {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    height: 32px; padding: 0 14px; border-radius: 16px;
+    background: #282a2d; color: #e8eaed; font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    margin: 0 4px;
+  }
+  .bw-url-lock { width: 14px; height: 14px; border-radius: 50%; background: #5f6368; flex-shrink: 0; }
+  .bw-extbar { display: flex; align-items: center; gap: 4px; }
+  .bw-extbar .ext {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    color: #e8eaed; font-size: 11px; font-weight: 700;
+  }
+  .bw-extbar .ext.active { background: #FFEE00; color: #1E1E1E; }
+  .bw-content {
+    flex: 1; min-height: 0; display: flex;
+    background: #fff;
+    position: relative;
+  }
+
+  /* Demo stage hosts the page, the FAB and the modal.
+     The stage itself does NOT scroll — only the inner .demo-scroll does,
+     so absolute children (FAB, modal, reading mask) stay anchored. */
+  .demo-stage {
+    flex: 1; min-width: 0;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+  .demo-scroll {
+    flex: 1; min-height: 0;
+    overflow: auto;
+  }
+
+  /* SVG color-blind filter container — hidden but used by url(#…) */
+  .axm-svg-filters {
+    position: absolute; width: 0; height: 0; visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Tweaks panel positioning so it sits in the chrome window corner */
+  .twk-panel { transform-origin: bottom right; }
+
+  input, button { font-family: inherit; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- SVG color-blind filters: applied via filter: url(#ax-cb-…) -->
+  <svg class="axm-svg-filters" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="ax-cb-protan">
+        <feColorMatrix type="matrix" values="
+          0.567 0.433 0     0 0
+          0.558 0.442 0     0 0
+          0     0.242 0.758 0 0
+          0     0     0     1 0" />
+      </filter>
+      <filter id="ax-cb-deuter">
+        <feColorMatrix type="matrix" values="
+          0.625 0.375 0   0 0
+          0.7   0.3   0   0 0
+          0     0.3   0.7 0 0
+          0     0     0   1 0" />
+      </filter>
+      <filter id="ax-cb-tritan">
+        <feColorMatrix type="matrix" values="
+          0.95 0.05  0     0 0
+          0    0.433 0.567 0 0
+          0    0.475 0.525 0 0
+          0    0     0     1 0" />
+      </filter>
+      <filter id="ax-cb-mono">
+        <feColorMatrix type="matrix" values="
+          0.299 0.587 0.114 0 0
+          0.299 0.587 0.114 0 0
+          0.299 0.587 0.114 0 0
+          0     0     0     1 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <script type="text/babel" src="ds.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="demo-page.jsx"></script>
+  <script type="text/babel" src="a11y-modal.jsx"></script>
+  <script type="text/babel" src="app.jsx"></script>
+
+  <script type="text/babel">
+    function BrowserShell({ children }) {
+      return (
+        <div className="bw-shell">
+          <div className="bw-tabs">
+            <div className="bw-lights">
+              <span style={{ background: '#ff5f57' }} />
+              <span style={{ background: '#febc2e' }} />
+              <span style={{ background: '#28c840' }} />
+            </div>
+            <div className="bw-tab">
+              <div className="bw-tab-fav" />
+              <span>EnSnellSida — Om oss</span>
+            </div>
+          </div>
+          <div className="bw-toolbar">
+            <div className="bw-tb-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+            </div>
+            <div className="bw-tb-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </div>
+            <div className="bw-tb-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+                strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5" />
+              </svg>
+            </div>
+            <div className="bw-url">
+              <div className="bw-url-lock" />
+              <span>EnSnellSida.nu</span>
+            </div>
+            <div className="bw-extbar">
+              <div className="ext">P</div>
+              <div className="ext">N</div>
+              <div className="ext active" title="Tillgänglighet">A</div>
+            </div>
+          </div>
+          <div className="bw-content">{children}</div>
+        </div>
+      );
+    }
+
+    function Root() {
+      return (
+        <BrowserShell>
+          <App />
+        </BrowserShell>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<Root />);
+  </script>
+</body>
+</html>
