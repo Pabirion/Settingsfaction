@@ -55,15 +55,15 @@ const A11Y_DEFAULTS = {
 const A11Y_PROFILES = [
   {
     id: 'default',
-    name: 'Standard',
-    desc: 'Sidans ursprungliga utseende.',
+    name: 'Default',
+    desc: "The site's original appearance.",
     icon: IconStar,
     settings: { ...A11Y_DEFAULTS },
   },
   {
     id: 'easier',
-    name: 'Lättare läsning',
-    desc: 'Större text, mer luft mellan raderna.',
+    name: 'Easy reading',
+    desc: 'Larger text, more space between lines.',
     icon: IconBookOpen,
     settings: {
       ...A11Y_DEFAULTS,
@@ -74,8 +74,8 @@ const A11Y_PROFILES = [
   },
   {
     id: 'contrast',
-    name: 'Hög kontrast',
-    desc: 'Gult på svart för låg syn.',
+    name: 'High contrast',
+    desc: 'Yellow on black for low vision.',
     icon: IconPalette,
     settings: {
       ...A11Y_DEFAULTS,
@@ -84,8 +84,8 @@ const A11Y_PROFILES = [
   },
   {
     id: 'colorblind',
-    name: 'Färgblindhet',
-    desc: 'Filter för rödgrön blindhet.',
+    name: 'Color blindness',
+    desc: 'Filter for red-green color blindness.',
     icon: IconPalette,
     settings: {
       ...A11Y_DEFAULTS,
@@ -94,8 +94,8 @@ const A11Y_PROFILES = [
   },
   {
     id: 'calm',
-    name: 'Lugn läsning',
-    desc: 'Sepia-ton och pausade animationer.',
+    name: 'Calm reading',
+    desc: 'Sepia tone and paused animations.',
     icon: IconBookOpen,
     settings: {
       ...A11Y_DEFAULTS,
@@ -179,10 +179,10 @@ function AXStepper({ value, options, format, onChange }) {
   return (
     <div className="axm-stepper">
       <button className="axm-step-btn" disabled={!has(-1)} onClick={() => step(-1)}
-        aria-label="Minska"><IconMinus size={14} /></button>
+        aria-label="Decrease"><IconMinus size={14} /></button>
       <span className="axm-step-val">{format ? format(value) : value}</span>
       <button className="axm-step-btn" disabled={!has(1)} onClick={() => step(1)}
-        aria-label="Öka"><IconPlus size={14} /></button>
+        aria-label="Increase"><IconPlus size={14} /></button>
     </div>
   );
 }
@@ -233,12 +233,12 @@ function AccessibilityFAB({ open, onClick, position = 'bottom-right', dark = fal
   return (
     <button
       onClick={onClick}
-      aria-label={open ? 'Stäng tillgänglighetsmeny' : 'Öppna tillgänglighetsmeny'}
+      aria-label={open ? 'Close accessibility menu' : 'Open accessibility menu'}
       aria-expanded={open}
       className={`axm-fab ${open ? 'is-open' : ''} ${dark ? 'axm-dark' : ''}`}
       style={positionStyle}>
       {open ? <IconClose size={22} /> : <IconAccess size={22} />}
-      <span className="axm-fab-label">Anpassa</span>
+      <span className="axm-fab-label">Adjust site</span>
     </button>
   );
 }
@@ -277,11 +277,11 @@ function AccessibilityModal({ open, settings, onChange, onClose, style = 'panel'
           <div className="axm-header-l">
             <div className="axm-logo"><IconAccess size={18} /></div>
             <div className="axm-header-text">
-              <h2 id="axm-title" className="axm-title">Anpassa läsupplevelsen</h2>
-              <p className="axm-subtitle">Ändringar sparas till nästa besök.</p>
+              <h2 id="axm-title" className="axm-title">Adjust your experience</h2>
+              <p className="axm-subtitle">Changes are saved for your next visit.</p>
             </div>
           </div>
-          <button className="axm-close" onClick={onClose} aria-label="Stäng">
+          <button className="axm-close" onClick={onClose} aria-label="Close">
             <IconClose size={18} />
           </button>
         </header>
@@ -289,7 +289,7 @@ function AccessibilityModal({ open, settings, onChange, onClose, style = 'panel'
         {/* Body */}
         <div className="axm-body">
           {/* Profiles */}
-          <AXSection icon={IconStar} title="Snabba profiler">
+          <AXSection icon={IconStar} title="Quick profiles">
             <div className="axm-profiles">
               {A11Y_PROFILES.map(p => (
                 <ProfileCard key={p.id} profile={p}
@@ -300,102 +300,102 @@ function AccessibilityModal({ open, settings, onChange, onClose, style = 'panel'
           </AXSection>
 
           {/* Text */}
-          <AXSection icon={IconText} title="Text & läsning">
-            <AXRow label="Textstorlek" hint={`${Math.round(settings.fontScale*100)}% av sidans standardtext`}
+          <AXSection icon={IconText} title="Text & reading">
+            <AXRow label="Text size" hint={`${Math.round(settings.fontScale*100)}% of the site's default text`}
               control={
                 <AXStepper value={settings.fontScale}
                   options={[0.85, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0]}
                   format={v => `${Math.round(v*100)}%`}
                   onChange={v => update('fontScale', v)} />
               } />
-            <AXRow label="Radavstånd" control={
+            <AXRow label="Line spacing" control={
               <AXSegmented value={settings.lineHeight}
                 options={[
-                  { value: 1.2, label: 'Tätt' },
+                  { value: 1.2, label: 'Tight' },
                   { value: 1.5, label: 'Normal' },
-                  { value: 1.8, label: 'Luftigt' },
-                  { value: 2.2, label: 'Mycket' },
+                  { value: 1.8, label: 'Airy' },
+                  { value: 2.2, label: 'Wide' },
                 ]} columns={4}
                 onChange={v => update('lineHeight', v)} />
             } />
-            <AXRow label="Bokstavsavstånd" control={
+            <AXRow label="Letter spacing" control={
               <AXSegmented value={settings.letterSpacing}
                 options={[
                   { value: 0,    label: 'Normal' },
-                  { value: 0.04, label: 'Brett' },
-                  { value: 0.1,  label: 'Brettare' },
+                  { value: 0.04, label: 'Wide' },
+                  { value: 0.1,  label: 'Wider' },
                 ]} columns={3}
                 onChange={v => update('letterSpacing', v)} />
             } />
-            <AXRow label="Styckespacing" control={
+            <AXRow label="Paragraph spacing" control={
               <AXSegmented value={settings.paragraphSpacing}
                 options={[
                   { value: 'normal', label: 'Normal' },
-                  { value: 'loose',  label: 'Mer' },
+                  { value: 'loose',  label: 'More' },
                   { value: 'extra',  label: 'Extra' },
                 ]} columns={3}
                 onChange={v => update('paragraphSpacing', v)} />
             } />
-            <AXRow label="Teckensnitt" stacked control={
+            <AXRow label="Font" stacked control={
               <AXSegmented value={settings.fontFamily}
                 options={[
-                  { value: 'default',  label: 'Standard',  swatch: { bg:'#fff', fg:'#1E1E1E', br:'#D9D9D9' } },
-                  { value: 'dyslexic', label: 'Lättläst',  swatch: { bg:'#fff', fg:'#1E1E1E', br:'#D9D9D9' } },
+                  { value: 'default',  label: 'Default',   swatch: { bg:'#fff', fg:'#1E1E1E', br:'#D9D9D9' } },
+                  { value: 'dyslexic', label: 'Easy read', swatch: { bg:'#fff', fg:'#1E1E1E', br:'#D9D9D9' } },
                   { value: 'serif',    label: 'Serif',     swatch: { bg:'#fff', fg:'#1E1E1E', br:'#D9D9D9' } },
                   { value: 'mono',     label: 'Monospace', swatch: { bg:'#fff', fg:'#1E1E1E', br:'#D9D9D9' } },
                 ]} columns={4}
                 onChange={v => update('fontFamily', v)} />
             } />
-            <AXRow label="Markera rubriker" hint="Understryker H1–H4"
+            <AXRow label="Emphasize headings" hint="Underlines H1–H4"
               control={<AXToggle checked={settings.emphHeadings} onChange={v => update('emphHeadings', v)} />} />
           </AXSection>
 
           {/* Color & contrast */}
-          <AXSection icon={IconPalette} title="Färg & kontrast">
-            <AXRow label="Tema" stacked control={
+          <AXSection icon={IconPalette} title="Color & contrast">
+            <AXRow label="Theme" stacked control={
               <AXSegmented value={settings.theme}
                 options={[
-                  { value: 'default', label: 'Ljust',  swatch: { bg:'#fff',     fg:'#1E1E1E', br:'#D9D9D9' } },
-                  { value: 'dark',    label: 'Mörkt',  swatch: { bg:'#1a1a1a',  fg:'#F1F1F1', br:'#3a3a3a' } },
-                  { value: 'hc',      label: 'Hög kontrast', swatch: { bg:'#000', fg:'#FFEE00', br:'#FFEE00' } },
-                  { value: 'sepia',   label: 'Sepia', swatch: { bg:'#f4ecd8',   fg:'#3d2f17', br:'#d4c5a0' } },
+                  { value: 'default', label: 'Light',         swatch: { bg:'#fff',     fg:'#1E1E1E', br:'#D9D9D9' } },
+                  { value: 'dark',    label: 'Dark',          swatch: { bg:'#1a1a1a',  fg:'#F1F1F1', br:'#3a3a3a' } },
+                  { value: 'hc',      label: 'High contrast', swatch: { bg:'#000', fg:'#FFEE00', br:'#FFEE00' } },
+                  { value: 'sepia',   label: 'Sepia',         swatch: { bg:'#f4ecd8',   fg:'#3d2f17', br:'#d4c5a0' } },
                 ]} columns={4}
                 onChange={v => update('theme', v)} />
             } />
-            <AXRow label="Mättnad" hint="0% = svartvitt"
+            <AXRow label="Saturation" hint="0% = grayscale"
               control={<AXSlider value={settings.saturation} min={0} max={150} step={10}
                 onChange={v => update('saturation', v)}
                 format={v => `${v}%`} />} />
-            <AXRow label="Kontrast" control={
+            <AXRow label="Contrast" control={
               <AXSlider value={settings.contrast} min={80} max={150} step={5}
                 onChange={v => update('contrast', v)}
                 format={v => `${v}%`} />} />
-            <AXRow label="Färgblindhetsfilter" stacked control={
+            <AXRow label="Color blindness filter" stacked control={
               <AXSegmented value={settings.colorBlind}
                 options={[
-                  { value: 'none',   label: 'Av' },
-                  { value: 'protan', label: 'Protanopi' },
-                  { value: 'deuter', label: 'Deuteranopi' },
-                  { value: 'tritan', label: 'Tritanopi' },
-                  { value: 'mono',   label: 'Monokrom' },
+                  { value: 'none',   label: 'Off' },
+                  { value: 'protan', label: 'Protanopia' },
+                  { value: 'deuter', label: 'Deuteranopia' },
+                  { value: 'tritan', label: 'Tritanopia' },
+                  { value: 'mono',   label: 'Monochrome' },
                 ]} columns={5}
                 onChange={v => update('colorBlind', v)} />
             } />
-            <AXRow label="Markera länkar" hint="Gul markering + understrykning"
+            <AXRow label="Highlight links" hint="Yellow highlight + underline"
               control={<AXToggle checked={settings.highlightLinks} onChange={v => update('highlightLinks', v)} />} />
           </AXSection>
 
           {/* Motion & cursor */}
-          <AXSection icon={IconMotion} title="Rörelse & markör">
-            <AXRow label="Pausa animationer" hint="Stänger av rörliga element och övergångar"
+          <AXSection icon={IconMotion} title="Motion & cursor">
+            <AXRow label="Pause animations" hint="Disables moving elements and transitions"
               control={<AXToggle checked={settings.pauseAnimations} onChange={v => update('pauseAnimations', v)} />} />
-            <AXRow label="Stor musmarkör"
+            <AXRow label="Large cursor"
               control={<AXToggle checked={settings.bigCursor} onChange={v => update('bigCursor', v)} />} />
-            <AXRow label="Läsmask" hint="Ljus rad runt muspekaren, mörkare resten"
+            <AXRow label="Reading mask" hint="Light band around pointer, darker elsewhere"
               control={<AXToggle checked={settings.readingMask} onChange={v => update('readingMask', v)} />} />
-            <AXRow label="Stark fokusring" hint="Tydligare ram när du navigerar med tangentbordet"
+            <AXRow label="Strong focus ring" hint="Clearer outline when using keyboard navigation"
               control={<AXToggle checked={settings.strongFocus} onChange={v => update('strongFocus', v)} />} />
-            <AXRow label="Dölj bilder" hint="Tar bort bilder och dekoration"
+            <AXRow label="Hide images" hint="Removes images and decorations"
               control={<AXToggle checked={settings.hideImages} onChange={v => update('hideImages', v)} />} />
           </AXSection>
         </div>
@@ -403,9 +403,9 @@ function AccessibilityModal({ open, settings, onChange, onClose, style = 'panel'
         {/* Footer */}
         <footer className="axm-footer">
           <button className="axm-reset" onClick={reset}>
-            <IconReset size={14} /> Återställ allt
+            <IconReset size={14} /> Reset all
           </button>
-          <button className="axm-done" onClick={onClose}>Klar</button>
+          <button className="axm-done" onClick={onClose}>Done</button>
         </footer>
       </div>
     </>

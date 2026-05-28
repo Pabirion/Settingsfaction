@@ -4,7 +4,7 @@
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "modalStyle": "panel",
   "fabPosition": "bottom-right",
-  "fabLanguage": "sv",
+  "fabLanguage": "en",
   "appearance": "light",
   "openOnStart": true
 }/*EDITMODE-END*/;
@@ -61,7 +61,7 @@ function App() {
 
       <TweaksPanel>
         <TweakSection label="Plugin presentation" />
-        <TweakRadio label="Utseende" value={t.appearance}
+        <TweakRadio label="Appearance" value={t.appearance}
           options={['light','dark']}
           onChange={v => setTweak('appearance', v)} />
         <TweakRadio label="Modal style" value={t.modalStyle}
